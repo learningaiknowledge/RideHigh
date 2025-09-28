@@ -1,11 +1,14 @@
 // FILE: src/app/page.tsx
-// This is the main Homepage component (a Next.js Server Component).
+// This is the main Homepage component (now a Next.js Client Component for auth integration).
 
-import React from 'react';
-// We assume 'src/types/supabase.d.ts' has been created, which defines the Tour interface
-import type { Tour } from '@/types/supabase'; 
+'use client';
+import React, { useState } from 'react';
+import type { Tour } from '@/types/supabase';
 import Link from 'next/link';
-import { Search, Calendar, Users, Star, Lock } from 'lucide-react';
+import { Search, Calendar, Users, Star, Lock, LogOut } from 'lucide-react';
+import HeroBanner from '@/components/HeroBanner';
+import { AuthModal } from '@/components/AuthModal';
+import { useAuth } from '@/lib/useAuth';
 
 // --- MOCK DATA for Phase 1/2 UI Development ---
 // This will be replaced by actual Supabase fetching in Phase 2
@@ -19,54 +22,45 @@ const MOCK_TOURS: Partial<Tour>[] = [
  * The main Homepage component for RideHigh.com.
  * This is the scaffold for a mobile-first, conversion-focused layout.
  */
+
 export default function HomePage() {
-  // In Phase 2:
-  // import { supabase } from '@/lib/supabase';
-  // const { data: tours } = await supabase.from('tours').select('*').limit(3);
+  const { user, signOut } = useAuth();
+  const [authOpen, setAuthOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background font-sans antialiased">
-      
-      {/* -----------------------------------------------------------------
-        1. HERO SECTION (Phase 2: Full-bleed video, cinematic headline, Booking Widget)
-        ----------------------------------------------------------------- */}
-      <header className="relative h-[90vh] md:h-[80vh] flex flex-col justify-center items-center text-center overflow-hidden">
-        {/* Cinematic Background Placeholder (To be replaced with a video in Phase 2) */}
-        <div className="absolute inset-0 bg-cover bg-center z-0 transition-opacity duration-1000" 
-          style={{ 
-            backgroundImage: "url('https://placehold.co/1920x1080/00254D/FF6B35?text=RideHigh+Adventure+Video+Hero')",
-            backgroundAttachment: 'fixed' // Adds depth/cinematic scroll effect
-          }}
-        >
-          {/* Dark overlay based on Primary color to ensure text contrast */}
-          <div className="absolute inset-0 bg-primary opacity-60 z-10"></div>
-        </div>
-        
-        <div className="relative z-20 p-4 max-w-5xl mx-auto text-white animate-fade-in">
-          <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-bold mb-6 tracking-tighter leading-tight drop-shadow-lg">
-            The World&apos;s High Places Await.
-          </h1>
-          <p className="text-xl sm:text-2xl mb-10 font-light drop-shadow-md">
-            Book the adventure of a lifetime with certified local experts.
-          </p>
-          
-          {/* Main Booking/Search Widget (Conversion Focus) */}
-          <div className="bg-white p-4 sm:p-6 rounded-3xl shadow-2xl w-full max-w-3xl mx-auto -mb-20 animate-slide-up">
-            <h2 className="text-primary text-2xl font-heading font-bold mb-4">Find Your Adventure</h2>
-            <BookingWidget />
-          </div>
-        </div>
-      </header>
+      {/* Header Bar with Auth Button */}
+      <div className="w-full flex justify-end items-center px-6 py-4 bg-white/80 shadow-sm sticky top-0 z-40">
+        {user ? (
+          <button
+            onClick={signOut}
+            className="flex items-center space-x-2 text-primary font-heading font-semibold hover:text-accent transition-colors px-4 py-2 rounded-lg border border-primary/20 bg-white shadow-sm"
+          >
+            <LogOut className="w-5 h-5 mr-1" />
+            <span>Sign Out</span>
+          </button>
+        ) : (
+          <button
+            onClick={() => setAuthOpen(true)}
+            className="flex items-center space-x-2 text-primary font-heading font-semibold hover:text-accent transition-colors px-4 py-2 rounded-lg border border-primary/20 bg-white shadow-sm"
+          >
+            <span>Sign In</span>
+          </button>
+        )}
+      </div>
+
+      {/* Auth Modal */}
+      <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+
+      {/* HERO SECTION */}
+      <HeroBanner />
 
       {/* Trust Badges located below the fold, connecting the hero to the content */}
       <div className="relative z-30 container mx-auto px-4 pt-4 md:pt-10">
         <TrustBadges />
       </div>
 
-
-      {/* -----------------------------------------------------------------
-        2. FEATURED TOURS (Phase 2: Grid/Carousel)
-        ----------------------------------------------------------------- */}
+      {/* FEATURED TOURS */}
       <section className="py-20 md:py-32 container mx-auto px-4">
         <h2 className="text-center text-primary text-3xl md:text-4xl font-heading font-bold mb-16 animate-slide-up">
           Featured Expeditions You Can Book Now
@@ -85,9 +79,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* -----------------------------------------------------------------
-        3. TESTIMONIALS (Phase 2: Carousel)
-        ----------------------------------------------------------------- */}
+      {/* TESTIMONIALS */}
       <section className="py-20 bg-stone-gray/5">
         <div className="container mx-auto px-4">
           <h2 className="text-center text-primary text-3xl md:text-4xl font-heading font-bold mb-12">
@@ -99,9 +91,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* -----------------------------------------------------------------
-        4. FOOTER (Simple, fixed structure)
-        ----------------------------------------------------------------- */}
+      {/* FOOTER */}
       <footer className="bg-primary text-white py-12 mt-20">
         <div className="container mx-auto px-4 text-center">
           <p className="text-xl font-heading font-semibold mb-4">Ready for Your Next High?</p>
